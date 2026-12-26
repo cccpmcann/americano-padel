@@ -1,1 +1,1 @@
-{"name":"Americano de pádel","short_name":"Americano","lang":"es","start_url":"./","scope":"./","display":"standalone","background_color":"#123a9c","theme_color":"#123a9c","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{"name":"Americano de pádel","short_name":"Americano","lang":"es","start_url":"./","scope":"./","display":"standalone","background_color":"#123a9c","theme_color":"#123a9c","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}

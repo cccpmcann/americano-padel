@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Americano de pádel</title>
+<meta name="description" content="Organizá americanos de pádel con partidos parejos: jugadores por ranking, canchas, tiempo total y playoffs.">
+<meta property="og:title" content="Americano de pádel"><meta property="og:description" content="Partidos parejos, marcador y tabla para tu americano.">
+<meta name="theme-color" content="#123a9c"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1530);--ink:light-dark(#0c1a3d,#eef3ff);--mut:light-dark(#4d5a7c,#a9b7dc);--line:light-dark(#d5dcee,#26365f);--top:light-dark(#123a9c,#0d2566);--court:light-dark(#2467e0,#1d52b8);--soft:light-dark(#eaf0fd,#122149);--ball:#dcf23a;--on:#0c1a3d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding:0 16px}
+h1,h2,h3,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:32px}h3{font-size:21px}p{margin:0}
+button,select,input{font:inherit;color:inherit;min-height:44px}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+main :focus-visible{outline-color:var(--court)}.court :focus-visible{outline-color:var(--ball)}
+.top{background:var(--top);color:#fff;padding:24px 0 28px}
+.head{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:end}
+.head p{color:#d6e2ff}#sync{font-size:14px}
+#nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(62px,1fr));gap:6px;margin:18px 0}
+#nav button{border:2px solid #ffffff59;background:none;color:#fff;border-radius:6px;padding:4px;line-height:1.15;font-weight:600}
+#nav small{display:block;font-size:13px;font-weight:500}
+#nav button[aria-pressed=true]{background:var(--ball);border-color:var(--ball);color:var(--on)}
+#courts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
+.cap{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-weight:600}.cap span:last-child{color:var(--ball);font-size:14px;text-align:right}
+.court{background:var(--court);border:3px solid #fff;position:relative}
+.side{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:10px;align-items:center;padding:16px 14px;min-height:118px}
+.net{height:6px;background:repeating-linear-gradient(90deg,#fff 0 3px,#ffffff70 3px 7px)}
+.side p{display:flex;gap:8px;align-items:center;font-size:18px;font-weight:600;line-height:1.2;padding:4px 0;overflow-wrap:anywhere}
+.side input{width:100%;height:64px;text-align:center;font:700 40px/1 "Barlow Condensed","Arial Narrow",sans-serif;background:#0c1a3d66;border:2px solid #ffffff8c;border-radius:6px;color:#fff;appearance:textfield}
+.side.win input{background:var(--ball);color:var(--on);border-color:var(--ball)}
+#clock{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 18px}#clock .big{font-size:52px;min-width:2.3em;font-variant-numeric:tabular-nums}#clock.end .big{color:var(--ball)}
+#clock button{border:2px solid #ffffff8c;background:none;border-radius:6px;padding:4px 16px;font-weight:600}#clock #go{background:var(--ball);color:var(--on);border-color:var(--ball)}#plan{color:#d6e2ff;font-size:15px;flex:1 1 240px}
+main{padding:36px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:36px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 6px;text-align:right;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mut);font-weight:500}
+th:nth-child(2),td:nth-child(2){text-align:left;width:52%}td:nth-child(2){font-weight:600}
+th:first-child,td:first-child{text-align:center;width:40px}
+td.on{font:700 26px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+th.on{color:var(--ink);font-weight:600}#ord{display:flex;flex-wrap:wrap;gap:8px}#ord .btn[aria-pressed=true]{background:var(--top);color:#fff;border-color:var(--top)}
+tr.lead td{background:var(--ball);color:var(--on)}
+.note{color:var(--mut);font-size:15px;margin-top:10px;max-width:70ch}
+.band{background:var(--soft);padding:36px 0}
+.bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+select,.set input,.btn{border:1px solid var(--mut);border-radius:6px;background:var(--bg);padding:8px 12px}
+.btn{font-weight:600}.btn.p{background:var(--top);color:#fff;border-color:var(--top)}
+#cal{list-style:none;margin:16px 0 0;padding:0}#cal li{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+#cal span{color:var(--mut)}#cal .big{font-size:26px;color:var(--ink)}
+.set label{display:block;font-size:15px;color:var(--mut)}.set input,.set select{width:100%;color:var(--ink);font-size:16px}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;margin-top:12px}summary{cursor:pointer;min-height:44px;font:700 32px/1.3 "Barlow Condensed","Arial Narrow",sans-serif}
+#msg{position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;background:#0c1a3d;color:#fff;border:2px solid var(--ball);border-radius:6px;padding:12px 16px;z-index:9}
+[hidden]{display:none!important}
+@media(max-width:600px){#cal li{grid-template-columns:72px minmax(0,1fr) auto}}
+
+#nav button:disabled{opacity:.6;cursor:default;border-style:dashed}
+.top a,.top .lk{color:#fff}.lk{background:none;border:0;padding:0;text-decoration:underline;font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}.btn.y{background:var(--ball);color:var(--on);border-color:var(--ball)}
+.top .btn:not(.y){background:none;border:2px solid #ffffff8c;color:#fff}
+#next{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+#champ{background:var(--ball);color:var(--on);padding:16px;margin:18px 0;border-radius:6px}#champ h2{font-size:clamp(30px,6vw,46px)}
+.court input:read-only{border-style:dashed}
+.list{list-style:none;margin:20px 0 0;padding:0}.list a{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;align-items:center;padding:16px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}.list a:hover h3{text-decoration:underline}.list span{color:var(--mut)}
+fieldset{border:0;margin:0 0 32px;padding:0}legend{font:700 26px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;padding:0;margin-bottom:10px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px;align-items:end}.f label{font-size:15px;color:var(--mut)}.f input,.f select{display:block;width:100%;font-size:16px;color:var(--ink);border:1px solid var(--mut);border-radius:6px;background:var(--bg);padding:8px 12px}
+.opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}.opt.s{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.opt label{position:relative;border:2px solid var(--line);border-radius:6px;padding:12px;cursor:pointer;font-size:15px;color:var(--mut);line-height:1.35}.opt b{display:block;color:var(--ink);font-size:17px}.opt input{position:absolute;opacity:0;inset:0;min-height:0}
+.opt label:has(:checked){border-color:var(--court);background:var(--soft)}.opt label:has(:focus-visible){outline:3px solid var(--court);outline-offset:2px}
+#rk{list-style:none;margin:12px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px 24px}#rk li{display:grid;grid-template-columns:66px minmax(0,1fr) 44px 44px;gap:6px}#rk input,#rk select,textarea{width:100%;font-size:16px;border:1px solid var(--mut);border-radius:6px;background:var(--bg);color:var(--ink);padding:8px}#rk button{border:1px solid var(--line);border-radius:6px;background:var(--soft);font-weight:700}
+textarea{min-height:150px;font:inherit}
+#resumen{background:var(--top);color:#fff;border-radius:6px;padding:20px;margin-bottom:24px}#resumen .big{font-size:34px}#resumen p{color:#d6e2ff;margin-top:6px}
+.pj{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 24px;margin:12px 0}.pj div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+.tv .no-tv{display:none!important}.tv .w{max-width:none}.tv .side p{font-size:24px}.tv td{font-size:20px;padding-block:7px}.tv main{padding:20px 0}.tv #clock .big{font-size:80px}
+</style></head><body>
+<div id="load" class="top" style="min-height:60vh"><div class="w"><h1>Americano de pádel</h1><p id="loadt" role="status">Cargando torneos…</p></div></div>
+<div id="v-home" hidden>
+<header class="top"><div class="w head"><div><h1>Americano de pádel</h1><p>Partidos parejos según el nivel de cada quien, ronda por ronda.</p></div><button class="btn y" id="new">Nuevo americano</button></div></header>
+<main><div class="w"><h2>Torneos</h2><ul class="list" id="hist"></ul><p class="note" id="weblead" style="margin-top:28px" hidden>Los torneos se guardan solo en este teléfono. Para que los demás vean los partidos y la tabla, abrí el torneo y tocá Compartir enlace. Ese enlace también te sirve de respaldo.</p></div></main></div>
+
+<form id="v-new" hidden novalidate>
+<header class="top"><div class="w"><a href="#inicio">Volver a torneos</a><h1 style="margin-top:8px">Nuevo americano</h1></div></header>
+<main><div class="w">
+<fieldset><legend>Lo básico</legend><div class="f">
+<label>Nombre<input id="c-name" maxlength="60"></label>
+<label>Jugadores<input id="c-n" type="number" inputmode="numeric" min="4" max="32"></label>
+<label>Canchas<input id="c-nc" type="number" inputmode="numeric" min="1" max="8"></label>
+<label>Tiempo total (minutos)<input id="c-T" type="number" inputmode="numeric" min="20" max="480"></label>
+<label>Calentamiento (minutos)<input id="c-warm" type="number" inputmode="numeric" min="0" max="30"></label>
+<label>Cambio entre rondas (minutos)<input id="c-chg" type="number" inputmode="numeric" min="0" max="10"></label></div></fieldset>
+<fieldset><legend>¿Habrá playoffs?</legend><div class="opt" id="c-po"></div></fieldset>
+<fieldset><legend>Minutos por partido</legend><div class="opt s" id="c-min"></div></fieldset>
+<fieldset><legend>Cómo se arman los partidos</legend><div class="opt" id="c-mode"></div></fieldset>
+<fieldset><legend>Marcador y tabla</legend><div class="f">
+<label>Puntos por partido<select id="c-target"><option value="0">Por tiempo, sin tope<option value="16">16<option value="21">21<option value="24">24<option value="32">32</select></label>
+<label>La tabla la gana quien tenga más<select id="c-ord"><option value="p">Puntos<option value="d">Diferencia<option value="g">Partidos ganados</select></label></div></fieldset>
+<fieldset><legend>Jugadores por ranking</legend><p class="note" id="rknote" style="margin-top:0">Ordenalos del más fuerte (1) al más nuevo. Con cuenta de Claude, el ranking solo lo ves vos: los jugadores ven los partidos, nunca su posición.</p>
+<ol id="rk"></ol>
+<details><summary style="font-size:20px">Pegar una lista</summary><label class="note" for="paste">Una persona por línea, de mayor a menor nivel.</label><textarea id="paste"></textarea><p style="margin-top:8px"><button type="button" class="btn" id="dopaste">Usar esta lista</button></p></details></fieldset>
+<div id="resumen" role="status"></div>
+<p class="act"><button class="btn p" id="create">Crear y sacar los juegos</button><span id="err" role="alert"></span></p>
+</div></main></form>
+
+<div id="v-t" hidden>
+<header class="top"><div class="w">
+<div class="head"><div><a href="#inicio" class="no-tv">Torneos</a><h1 id="tn"></h1><p id="prog"></p></div><div style="text-align:right"><p id="sync" role="status"></p><button class="lk" id="tv">Pantalla grande</button></div></div>
+<div id="champ" hidden></div>
+<div id="nav" role="group" aria-label="Rondas"></div>
+<div id="clock"><span class="big" id="time" role="timer">0:00</span><button id="go" class="no-tv">Iniciar</button><button id="again" class="no-tv">Reiniciar</button><p id="plan"></p></div>
+<div id="courts"></div><p id="rest" style="margin-top:14px;font-weight:600"></p>
+<div id="next" class="no-tv"></div></div></header>
+<main><div class="w"><div class="bar"><h2>Tabla general</h2><div id="ord" class="no-tv" role="group" aria-label="Ordenar la tabla por"><button class="btn" id="o-p" data-o="p">Puntos</button><button class="btn" id="o-d" data-o="d">Diferencia</button><button class="btn" id="o-g" data-o="g">Ganados</button></div></div><div id="tabs"></div>
+<p class="note no-tv" id="tie"></p>
+<p class="act no-tv"><button class="btn p" id="copy">Copiar tabla para WhatsApp</button></p></div></main>
+<section class="band no-tv"><div class="w"><div class="bar"><h2>Partidos por jugador</h2><select id="who" aria-label="Jugador"></select></div><p class="note" id="stat"></p><ul id="cal"></ul></div></section>
+<section class="no-tv" id="adm" style="padding:28px 0 60px"><div class="w"><details><summary>Organizar</summary>
+<p class="note">Corregí nombres, marcá a quien se va o agregá a quien llega tarde. El cambio cuenta desde la próxima ronda que se saque.</p><div class="pj" id="pj"></div>
+<div class="act"><button class="btn" id="addp">Agregar jugador</button><button class="btn" id="redo">Volver a sacar lo que no se ha jugado</button><button class="btn" id="early">Terminar rondas aquí</button></div>
+<div class="act"><button class="btn" id="reuse">Nuevo americano con estos jugadores</button><button class="btn" id="del">Borrar torneo</button><span id="sure" hidden>¿Seguro? No se puede deshacer. <button class="btn p" id="yes">Sí, borrar</button> <button class="btn" id="no">Cancelar</button></span></div>
+</details></div></section></div>
+<div id="msg" role="status" hidden></div>
+
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// ---------- Motor de cruces ----------
+// Un partido es [[p,p],[p,p]]; una ronda se guarda como "0,1-2,3|4,5-6,7".
+const parse=s=>String(s||'').split('|').filter(Boolean).map(m=>m.split('-').map(p=>p.split(',').map(Number)));
+const pack=r=>r.map(m=>m.map(p=>p.join(',')).join('-')).join('|');
+const shuffle=l=>{l=[...l];for(let i=l.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l};
+const key=(a,b)=>a<b?a*100+b:b*100+a;
+// Historial: con quién jugó cada uno, contra quién y cuántas veces descansó
+function history(rounds,ids){
+  const h={w:{},v:{},rest:{},last:{},lw:{}};
+  rounds.forEach((r,n)=>{const on=new Set();
+    r.forEach(([a,b])=>{for(const p of[a,b]){const k=key(...p);h.w[k]=(h.w[k]||0)+1;h.lw[k]=n;p.forEach(i=>on.add(i))}
+      a.forEach(i=>b.forEach(j=>{const k=key(i,j);h.v[k]=(h.v[k]||0)+1}))});
+    ids.forEach(i=>{if(!on.has(i)){h.rest[i]=(h.rest[i]||0)+1;h.last[i]=n}})});
+  return h}
+// Nivel de 0 a 1: parte del ranking y se corrige con cada marcador, según lo que se esperaba de esas parejas
+function levels(n,seed,played){
+  const s=Array.from({length:n},(_,i)=>Number.isFinite(seed?.[i])?seed[i]:.5);
+  for(const[m,a,b]of played){if(!(a+b))continue;const av=p=>(s[p[0]]+s[p[1]])/2,d=.5*(a/(a+b)-(.5+.3*(av(m[0])-av(m[1]))));
+    m[0].forEach(i=>s[i]+=d);m[1].forEach(i=>s[i]-=d)}
+  return s}
+function resters(ids,q,h,n){ // descansa quien menos ha descansado, y no dos veces seguidas
+  return shuffle(ids).sort((a,b)=>(h.rest[a]||0)-(h.rest[b]||0)||(h.last[a]===n-1)-(h.last[b]===n-1)).slice(0,ids.length-q)}
+function matchCost(l,i,s,h,n){
+  const[a,b,c,d]=[l[i],l[i+1],l[i+2],l[i+3]],g=s[a]+s[b]-s[c]-s[d];let t=150*g*g;
+  for(const k of[key(a,b),key(c,d)]){const w=h.w[k]||0;t+=25*w*w+(w&&n-h.lw[k]<3?25:0)}
+  for(const k of[key(a,c),key(a,d),key(b,c),key(b,d)]){const v=h.v[k]||0;t+=3*v*v+1.5*(h.w[k]||0)}
+  return t}
+function balanced(ids,nc,s,rounds,ms){
+  const n=rounds.length,h=history(rounds,ids),q=4*Math.min(nc,ids.length/4|0),end=Date.now()+ms;let best=null;
+  do{const off=new Set(resters(ids,q,h,n)),l=shuffle(ids.filter(i=>!off.has(i))),cs=[];
+    for(let i=0;i<q;i+=4)cs.push(matchCost(l,i,s,h,n));
+    let T=20;for(let k=0;k<1500;k++){T*=.996;const i=Math.random()*q|0,j=Math.random()*q|0,x=i>>2,y=j>>2;if(i===j)continue;
+      [l[i],l[j]]=[l[j],l[i]];const a=matchCost(l,x*4,s,h,n),b=x===y?0:matchCost(l,y*4,s,h,n),d=a+b-cs[x]-(x===y?0:cs[y]);
+      if(d<=0||Math.random()<Math.exp(-d/T)){cs[x]=a;if(x!==y)cs[y]=b}else[l[i],l[j]]=[l[j],l[i]]}
+    const c=cs.reduce((a,b)=>a+b,0);if(!best||c<best.c)best={c,l:[...l]};
+  }while(Date.now()<end);
+  const r=[];for(let i=0;i<q;i+=4)r.push(shuffle([shuffle(best.l.slice(i,i+2)),shuffle(best.l.slice(i+2,i+4))]));
+  return shuffle(r)}
+function mexicano(order,nc,rounds){ // order: del mejor al último; cancha 1 para los de arriba
+  const h=history(rounds,order),n=rounds.length,q=4*Math.min(nc,order.length/4|0),off=new Set(resters(order,q,h,n)),l=order.filter(i=>!off.has(i)),r=[];
+  for(let i=0;i<q;i+=4){const[a,b,c,d]=l.slice(i,i+4),rep=(...p)=>h.lw[key(...p)]===n-1;
+    r.push(shuffle((rep(a,d)||rep(b,c)?[[a,c],[b,d]]:[[a,d],[b,c]]).map(shuffle)))}
+  return r}
+
+// ---------- Datos: remoto (R) más lo que aún se está guardando (P) ----------
+const KEY='americano-padel-v2',R={},P={},busy={};
+const WEB=!window.claude; // sitio público: sin base de datos, todo queda en el teléfono
+let db=null,uid=null,admin=true,canW=true,mayA=true,mayW=true,ready=false,offG=null,gamesOf=null,gReady=true;
+const ls={get(k){try{return JSON.parse(localStorage.getItem(KEY+k))}catch{return null}},set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch{}}};
+// Una copia abierta desde un enlace vive en torneos/v: se ve, pero no se guarda ni se edita
+const persist=()=>ls.set('-local',Object.fromEntries(Object.entries(R).filter(([p])=>!/^torneos\/v(\/|$)/.test(p))));
+const look=p=>R[p]||P[p]?{...R[p],...P[p]}:null;
+const num=v=>Number.isInteger(v)&&v>=0&&v<100?v:null;
+let tm;const say=t=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('msg').hidden=true,4500)};
+function write(path,patch){
+  if(!db){R[path]={...R[path],...patch};persist();return}
+  P[path]={...P[path],...patch};flush(path)}
+async function flush(path){ // una escritura a la vez por documento
+  if(busy[path])return;busy[path]=1;
+  while(P[path]){const p=P[path];
+    try{await db.doc(path)[R[path]?'update':'set'](p);R[path]={...R[path],...p};if(P[path]===p)delete P[path]}
+    catch{delete P[path];say('No se pudo guardar. Revisá la conexión o pedí permiso para editar.');render()}}
+  busy[path]=0}
+async function erase(id){const ps=[...new Set([...Object.keys(R),...Object.keys(P)])].filter(p=>p.startsWith(`torneos/${id}/`));ps.push('torneos/'+id);
+  try{if(db)for(const p of ps)await db.doc(p).delete();ps.forEach(p=>{delete R[p];delete P[p]});if(!db)persist();location.hash='inicio';say('Torneo borrado.')}catch{say('No se pudo borrar.')}render()}
+// Lo privado (ranking y niveles) va en el espacio de cada usuario: nadie más lo puede leer
+const priv={mem:{},async load(k){if(k in this.mem)return this.mem[k];let v=null;if(db&&uid){try{const s=await db.doc(`data/users/${uid}/${k}`).get();v=s.exists?s.data():null}catch{return null}}else v=ls.get('-p-'+k);return this.mem[k]=v},
+  async save(k,v){this.mem[k]=v;if(db&&uid){try{await db.doc(`data/users/${uid}/${k}`).set(v)}catch{say('No se pudo guardar tu ranking privado.')}}else ls.set('-p-'+k,v)}};
+const tours=()=>[...new Set([...Object.keys(R),...Object.keys(P)])].filter(p=>/^torneos\/[^/]+$/.test(p)&&p!=='torneos/v').map(p=>({id:p.slice(8),...look(p)})).sort((a,b)=>(b.at||0)-(a.at||0));
+
+// ---------- Torneo abierto ----------
+let id=null,t=null,cur='',picked=false,ord=null,shape='';
+const POS={no:['Sin playoffs','La tabla general decide al ganador'],final:['Final','Los 4 mejores: 1 y 4 contra 2 y 3'],semi:['Semifinales y final','Los 8 mejores, con partido por el tercer lugar'],niv:['Finales por nivel','Todos juegan: 1 al 4 por el oro, 5 al 8 por la plata, y así']};
+const MODES={par:['Parejo','Equilibra las dos parejas con el ranking y lo que va pasando. Rota con quién y contra quién jugás. Se saca ronda por ronda.'],mex:['Mexicano','Te toca con los que van cerca en la tabla; los de arriba en la cancha 1. Se saca ronda por ronda.'],fijo:['Americano fijo','Equilibrado por ranking, con todas las rondas sorteadas desde el inicio.']};
+const groups=()=>(t.rounds||[]).map(parse),stages=()=>(t.po||[]).map(parse);
+const g=k=>{const s=look(`torneos/${id}/juegos/${k}`)||{};return[num(s.a),num(s.b)]};
+const done=k=>g(k).every(v=>v!==null);
+const nm=i=>String(t.players?.[i]??'?').slice(0,40),pn=p=>p.map(nm).join(' y ');
+const tabs=()=>[...groups().map((r,i)=>({k:'r'+i,l:'R'+(i+1),n:'Ronda '+(i+1),r})),...stages().map((r,i)=>({k:'p'+i,l:stName(i),n:stName(i),r,po:true}))];
+const stName=i=>t.playoff==='semi'&&i===0?'Semis':t.playoff==='niv'?'Finales':'Final';
+const mName=(b,c)=>!b.po?'':t.playoff==='niv'?['Oro','Plata','Bronce'][c]||'Grupo '+(c+1):t.playoff==='semi'&&b.k==='p0'?'Semifinal '+(c+1):c?'Tercer lugar':'Final';
+const full=b=>b.r.every((_,c)=>done(b.k+'_'+c)&&(!b.po||g(b.k+'_'+c)[0]!==g(b.k+'_'+c)[1]));
+const empty=b=>b.r.every((_,c)=>g(b.k+'_'+c).every(v=>v===null));
+const active=()=>t.players.map((_,i)=>i).filter(i=>!(t.out||[]).includes(i));
+const place=(c)=>{const n=t.nc,k=c/n|0;return`Cancha ${c%n+1}${k?`, turno ${k+1}`:''}`};
+const played=()=>groups().flatMap((r,i)=>r.map((m,c)=>[m,...g(`r${i}_${c}`)])).filter(x=>x[1]!==null&&x[2]!==null);
+// Rondas en que alguien no estaba: antes de llegar, después de irse o entre medio
+const away=(i,n)=>n<(t.from?.[i]||0)||n>=(t.until?.[i]??1e9)||String(t.gone?.[i]||'').split(',').some(x=>{const[a,b]=x.split('-');return x&&n>=+a&&n<+b});
+const ORD={p:['pgd','Puntos','puntos; si hay empate, deciden partidos ganados y luego diferencia.'],d:['dpg','Diferencia','diferencia de puntos; si hay empate, deciden puntos y luego partidos ganados.'],g:['gdp','Partidos ganados','partidos ganados; si hay empate, deciden diferencia y luego puntos.']};
+function standings(o){
+  const l=t.players.map((_,i)=>({i,p:0,j:0,g:0,d:0,r:0}));
+  groups().forEach((r,n)=>{const on=new Set(),v=r.map((_,c)=>g(`r${n}_${c}`)),ok=v.every(x=>x[0]!==null&&x[1]!==null);let sum=0;
+    r.forEach((m,c)=>{m.flat().forEach(i=>on.add(i));const x=v[c];if(x[0]===null||x[1]===null)return;sum+=x[0]+x[1];
+      m.forEach((p,k)=>p.forEach(i=>{const s=l[i];if(!s)return;s.p+=x[k];s.j++;s.d+=x[k]-x[1-k];if(x[k]>x[1-k])s.g++}))});
+    // Quien descansa recibe el promedio de puntos por pareja de esa ronda
+    if(ok&&r.length)l.forEach(s=>{if(!on.has(s.i)&&!away(s.i,n)){s.p+=Math.round(sum/r.length/2);s.r++}})});
+  const[a,b,c]=ORD[o][0];l.sort((x,y)=>y[a]-x[a]||y[b]-x[b]||y[c]-x[c]||nm(x.i).localeCompare(nm(y.i),'es'));
+  l.forEach((r,k)=>{const q=l[k-1];r.pos=q&&q.p===r.p&&q.g===r.g&&q.d===r.d?q.pos:k+1});return l}
+function champion(){const s=stages();
+  if(t.playoff!=='no'&&s.length){const k=`p${s.length-1}_0`,v=g(k);return v[0]===null||v[1]===null||v[0]===v[1]?'':pn(s[s.length-1][0][v[0]>v[1]?0:1])}
+  return standings(t.ord).filter((r,_,l)=>r.pos===1&&l[0].j).map(r=>nm(r.i)).join(' y ')}
+const upd=p=>{write('torneos/'+id,p);render()};
+const minsNow=()=>stages().length?t.pmin:t.min;
+const fresh=po=>({end:null,left:(po?t.pmin:t.min)*60});
+
+// Qué sigue: otra ronda, playoffs, final o cierre
+function step(){
+  if(t.st==='fin')return null;const b=tabs(),gs=groups(),ok=b.every(full),S=stages().length;
+  if(gs.length<t.R)return{l:`Sacar ronda ${gs.length+1}`,ok,f:()=>drawRound()};
+  const need=t.playoff==='semi'?2:t.playoff==='no'?0:1;
+  if(S<need)return{l:t.playoff==='semi'&&S?'Sacar final':'Sacar playoffs',ok,f:()=>drawPO(S)};
+  return{l:'Cerrar torneo',ok,f:()=>{upd({st:'fin',champ:champion(),clock:null});$('v-t').scrollIntoView()}}}
+async function seeds(){return(await priv.load('s-'+id))?.s}
+async function makeRound(rounds,ms){
+  const ids=active(),s=levels(t.players.length,await seeds(),played());
+  if(t.mode==='mex'){const pos=played().length?standings('p').map(r=>r.i):[...ids].sort((a,b)=>s[b]-s[a]);return mexicano(pos.filter(i=>ids.includes(i)),t.nc,rounds)}
+  return balanced(ids,t.nc,s,rounds,ms)}
+let drawing=false;
+async function drawRound(){if(drawing)return;if(active().length<4){say('Se necesitan al menos 4 jugadores.');return}
+  drawing=true;const n=groups().length,at=id;try{const r=await makeRound(groups(),250);if(at===id&&groups().length===n){picked=false;upd({rounds:[...t.rounds,pack(r)],clock:fresh()})}}finally{drawing=false}}
+function drawPO(S){let r;
+  if(S){const prev=stages()[0],w=[0,1].map(c=>{const v=g('p0_'+c),k=v[0]>v[1]?0:1;return[prev[c][k],prev[c][1-k]]});r=[[w[0][0],w[1][0]],[w[0][1],w[1][1]]]}
+  else{const q=standings(t.ord).map(r=>r.i).filter(i=>active().includes(i)),four=l=>[[l[0],l[3]],[l[1],l[2]]];
+    if(t.playoff==='semi'){if(q.length<8){say('Para semifinales se necesitan 8 jugadores.');return}r=[[[q[0],q[7]],[q[3],q[4]]],[[q[1],q[6]],[q[2],q[5]]]]}
+    else if(t.playoff==='final')r=[four(q)];else{r=[];for(let i=0;i+4<=q.length;i+=4)r.push(four(q.slice(i,i+4)))}}
+  picked=false;upd({po:[...(t.po||[]),pack(r)],clock:fresh(true)})}
+
+// ---------- Pantalla del torneo ----------
+function autoTab(){const b=tabs();if(!picked||!b.some(x=>x.k===cur))cur=((t.st!=='fin'&&b.find(x=>!full(x)))||b[b.length-1])?.k||''}
+function drawCourts(b){
+  const h=JSON.stringify([id,b.k,b.r,t.nc,t.players,canW]);if(h===shape)return;shape=h;
+  $('courts').innerHTML=b.r.map((m,c)=>{const k=b.k+'_'+c;return`<div><div class="cap"><span>${b.po?mName(b,c)+', '+place(c).toLowerCase():place(c)}</span><span id="st-${k}"></span></div><div class="court">${m.map((pr,x)=>`${x?'<div class="net"></div>':''}<div class="side" id="sd-${k}-${x}"><div>${pr.map(i=>`<p>${esc(nm(i))}</p>`).join('')}</div><input id="in-${k}-${x}" data-m="${k}" data-k="${x}" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="–" ${canW?'':'readonly'} aria-label="Puntos de ${esc(pn(pr))}"></div>`).join('')}</div></div>`}).join('')}
+function drawT(){
+  autoTab();const bs=tabs(),b=bs.find(x=>x.k===cur),n=bs.reduce((s,x)=>s+x.r.filter((_,c)=>done(x.k+'_'+c)).length,0),fin=t.st==='fin';
+  $('tn').textContent=t.name||'Americano';$('adm').hidden=!admin;
+  $('prog').textContent=`${active().length} jugadores, ${t.nc} ${t.nc>1?'canchas':'cancha'}, ${t.R} rondas${t.playoff!=='no'?' y playoffs':''}. ${n} partidos jugados`;
+  $('champ').hidden=!fin;if(fin){const c=champion();$('champ').innerHTML=`<p>${c.includes(' y ')?'Ganadores':'Primer lugar'}</p><h2>${esc(c||'Sin definir')}</h2>`}
+  $('nav').innerHTML=bs.map(x=>{const d=x.r.filter((_,c)=>done(x.k+'_'+c)).length;return`<button id="t-${x.k}" data-k="${x.k}" aria-pressed="${x.k===cur}" aria-label="${x.n}, ${d} de ${x.r.length} partidos listos">${x.l}<small>${full(x)?'Lista':d+' de '+x.r.length}</small></button>`}).join('')+(fin?'':Array.from({length:Math.max(0,t.R-groups().length)},(_,i)=>`<button disabled>R${groups().length+i+1}<small>Por salir</small></button>`).join('')+(t.playoff!=='no'&&!stages().length?'<button disabled>Playoffs<small>Por salir</small></button>':''));
+  $('clock').hidden=fin||id==='v';
+  if(b){drawCourts(b);const typing=document.activeElement?.dataset?.m;
+    b.r.forEach((_,c)=>{const k=b.k+'_'+c,v=g(k),T=t.target;v.forEach((x,i)=>{const e=$(`in-${k}-${i}`);if(typing!==k)e.value=x??'';$(`sd-${k}-${i}`).classList.toggle('win',done(k)&&x>v[1-i])});
+      $('st-'+k).textContent=!done(k)?'Por jugar':b.po&&v[0]===v[1]?'Falta desempate':T&&v[0]+v[1]>T?`Suman ${v[0]+v[1]}, revisá`:v[0]===v[1]?'Empate':'Terminado'});
+    const on=new Set(b.r.flat(2)),n0=+b.k.slice(1),off=t.players.map((_,i)=>i).filter(i=>!on.has(i)&&(b.po?active().includes(i):!away(i,n0)));
+    $('rest').textContent=off.length?(b.po?'Fuera de esta fase: ':'Descansan: ')+off.map(nm).join(', '):''}
+  const s=admin&&step();
+  $('next').innerHTML=(s?`<button class="btn y" id="step" ${s.ok?'':'disabled'}>${s.l}</button>${s.ok?'':'<span>Se activa cuando todos los marcadores estén anotados.</span>'}`:'')+(id==='v'?`<button class="btn y" id="keep">${look('torneos/'+shared.i)?'Reemplazar la copia guardada en este teléfono':'Guardar una copia en este teléfono'}</button>`:WEB?`<button class="btn" id="share">Compartir enlace</button>`:'')+(b?'<button class="btn" id="copyr">Copiar partidos para WhatsApp</button>':'');
+  const left=t.R-(groups().filter((_,i)=>full(bs[i])).length),pt=t.playoff==='no'?0:poTurns(t.playoff,active().length,t.nc)-stages().reduce((a,r,i)=>a+(full(bs[groups().length+i])?Math.ceil(r.length/t.nc):0),0);
+  $('plan').textContent=`Partidos de ${minsNow()} min y ${t.chg} de cambio. `+(left+pt>0?`Faltan unos ${Math.max(0,left*(t.min+t.chg)+pt*(t.pmin+t.chg)-t.chg)} min de juego.`:'');
+  drawTable();
+  const w=$('who').value;$('who').innerHTML=t.players.map((_,i)=>i).sort((a,b)=>nm(a).localeCompare(nm(b),'es')).map(i=>`<option value="${i}">${esc(nm(i))}</option>`).join('');
+  const names=t.players.map((_,i)=>nm(i)),mine=names.indexOf(ls.get('-who'));if(w!==''&&$('who').dataset.t===id)$('who').value=w;else if(mine>=0)$('who').value=mine;$('who').dataset.t=id;drawCal();
+  if(!$('pj').contains(document.activeElement))$('pj').innerHTML=t.players.map((_,i)=>`<div><input id="pn${i}" data-i="${i}" maxlength="40" aria-label="Nombre de ${esc(nm(i))}" value="${esc(nm(i))}" style="border:1px solid var(--mut);border-radius:6px;background:var(--bg);padding:8px 12px"><button class="btn" id="po${i}" data-out="${i}" ${fin?'disabled':''}>${(t.out||[]).includes(i)?'Volver a meter':'Se va'}</button></div>`).join('');
+  $('addp').disabled=fin||stages().length>0;$('redo').disabled=fin||!redoable();$('early').disabled=fin||!bs.every(full)&&t.mode!=='fijo'||stages().length>0||!groups().some((_,i)=>full(bs[i]))||groups().length>=t.R&&t.mode!=='fijo';
+  tick()}
+function drawTable(){const o=ord||t.ord,on=x=>x===o?' class="on"':'',l=standings(o),rest=l.some(r=>r.r),any=l.some(r=>r.j);
+  document.querySelectorAll('#ord button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===o));
+  $('tie').textContent=`Cada jugador suma los puntos que hace su pareja. Orden por ${ORD[o][2]}${rest?' Quien descansa recibe el promedio de puntos de esa ronda.':''}${t.playoff!=='no'?' Los playoffs no suman a esta tabla.':''}`;
+  $('tabs').innerHTML=`<table><thead><tr><th>#</th><th>Jugador</th><th${on('p')}>Puntos</th><th>Jug.</th>${rest?'<th>Desc.</th>':''}<th${on('g')}>Gan.</th><th${on('d')}>Dif.</th></tr></thead><tbody>${l.map(r=>`<tr class="${any&&r.pos===1?'lead':''}"><td>${any?r.pos:'–'}</td><td>${esc(nm(r.i))}</td><td${on('p')}>${r.p}</td><td>${r.j}</td>${rest?`<td>${r.r}</td>`:''}<td${on('g')}>${r.g}</td><td${on('d')}>${r.d>0?'+':''}${r.d}</td></tr>`).join('')}</tbody></table>`}
+function drawCal(){const w=+$('who').value,mate={};let best=null;
+  $('cal').innerHTML=tabs().map(b=>{const c=b.r.findIndex(m=>m.flat().includes(w));if(c<0)return'';const m=b.r[c],k=m[0].includes(w)?0:1,v=g(b.k+'_'+c),x=m[k].find(i=>i!==w),d=done(b.k+'_'+c);
+    if(d){const q=mate[x]??=[0,0];q[0]+=v[k]-v[1-k];q[1]++;if(!best||v[k]-v[1-k]>best[0])best=[v[k]-v[1-k],x,v[k],v[1-k]]}
+    return`<li><b>${b.po?mName(b,c):b.n}</b><div><b>Con ${esc(nm(x))}</b><br><span>contra ${esc(pn(m[1-k]))}<br>${place(c)}</span></div><span class="big">${d?v[k]+' – '+v[1-k]:''}</span></li>`}).join('');
+  const top=Object.entries(mate).sort((a,b)=>b[1][0]/b[1][1]-a[1][0]/a[1][1])[0];
+  $('stat').textContent=top&&best[0]>0?`Mejor pareja: ${nm(+top[0])}. Mejor resultado: ${best[2]} a ${best[3]} con ${nm(best[1])}.`:''}
+// Rondas sorteadas sin ningún marcador, al final de la lista
+const redoable=()=>{const bs=tabs().filter(b=>!b.po);if(stages().length)return 0;let n=0;while(n<bs.length&&empty(bs[bs.length-1-n]))n++;return n};
+async function redraw(){const n=redoable();if(!n||drawing)return;if(active().length<4){say('Se necesitan al menos 4 jugadores.');return}
+  drawing=true;try{const keep=groups().slice(0,-n),all=[...keep];for(let i=0;i<n;i++)all.push(await makeRound(all,150));picked=false;upd({rounds:all.map(pack),clock:fresh()})}finally{drawing=false}}
+
+// ---------- Reloj ----------
+let snd=null,was=null,wt='';
+const clk=()=>t?.clock&&Number.isFinite(t.clock.left)?t.clock:{end:null,left:minsNow()*60};
+const left=()=>{const c=clk();return Math.max(0,c.end?(c.end-Date.now())/1000:c.left)};
+function beep(ds){if(snd)ds.forEach(d=>{const o=snd.createOscillator(),v=snd.createGain();o.frequency.value=880;v.gain.value=.4;o.connect(v).connect(snd.destination);o.start(snd.currentTime+d);o.stop(snd.currentTime+d+.35)})}
+function tick(){if(!t||$('v-t').hidden||t.st==='fin')return;const l=Math.ceil(left()),run=!!clk().end&&l>0;
+  $('time').textContent=`${l/60|0}:${String(l%60).padStart(2,'0')}`;$('go').textContent=run?'Pausar':l?'Iniciar':'Tiempo';$('go').disabled=!l||!canW;$('again').disabled=!canW;$('clock').classList.toggle('end',!l);
+  if(wt===id&&run&&was===61&&l===60){say('Falta un minuto.');beep([0])}
+  if(wt===id&&was>0&&was<3&&!l){say('Tiempo. Anoten el marcador como va.');beep([0,.5,1])}
+  was=l;wt=id}
+$('go').onclick=()=>{try{snd??=new AudioContext();snd.resume()}catch{}const l=left();upd({clock:clk().end?{end:null,left:l}:{end:Date.now()+l*1000,left:l}})};
+$('again').onclick=()=>upd({clock:{end:null,left:minsNow()*60}});setInterval(tick,250);
+
+// ---------- Eventos del torneo ----------
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b?.dataset.k)return;picked=true;cur=b.dataset.k;drawT();$('t-'+cur).focus()};
+$('courts').addEventListener('input',e=>{const x=e.target;x.value=x.value.replace(/\D/g,'');const T=t.target,o=$(`in-${x.dataset.m}-${1-x.dataset.k}`);
+  if(T){if(+x.value>T)x.value=T;x.dataset.auto='';if(o.value===''||o.dataset.auto){o.value=x.value===''?'':T-x.value;o.dataset.auto=x.value===''?'':1}}});
+$('courts').addEventListener('change',e=>{const m=e.target.dataset.m,r=k=>{const v=$(`in-${m}-${k}`).value;return v===''?null:+v};picked=true;write(`torneos/${id}/juegos/${m}`,{a:r(0),b:r(1)});
+  if(t.st==='fin'&&admin)write('torneos/'+id,{champ:champion()});setTimeout(render)});
+$('courts').addEventListener('focusout',()=>setTimeout(render));$('courts').addEventListener('focusin',e=>e.target.select?.());
+$('courts').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+const copy=async(s,m)=>{try{await navigator.clipboard.writeText(s);say(m)}catch{say('El navegador no dejó copiar.')}};
+$('next').onclick=e=>{if(e.target.id==='share')share();if(e.target.id==='keep')keep();if(e.target.id==='step'){const s=step();if(s?.ok)s.f()}
+  if(e.target.id==='copyr'){const b=tabs().find(x=>x.k===cur);copy(`*${t.name}, ${b.n}*\n`+b.r.map((m,c)=>`${b.po?mName(b,c):place(c)}: ${pn(m[0])} vs. ${pn(m[1])}`).join('\n')+($('rest').textContent?'\n'+$('rest').textContent:''),'Partidos copiados. Pegalos en el chat.')}};
+$('ord').onclick=e=>{const o=e.target.dataset.o;if(o){ord=o;drawTable()}};
+$('copy').onclick=()=>{const o=ord||t.ord;copy(`*${t.name}*\nOrden: ${ORD[o][1].toLowerCase()}\n\n`+standings(o).map(r=>`${r.pos}. ${nm(r.i)}: ${r.p} pts, ${r.g} ganados, dif. ${r.d>0?'+':''}${r.d}`).join('\n')+(t.st==='fin'&&t.playoff!=='no'?`\n\nCampeones: ${champion()}`:''),'Tabla copiada. Pegala en el chat.')};
+$('who').onchange=()=>{ls.set('-who',nm(+$('who').value));drawCal()};
+$('pj').addEventListener('change',e=>{const i=+e.target.dataset.i,v=e.target.value.trim();if(!v){e.target.value=nm(i);return}upd({players:t.players.map((n,k)=>k===i?v:n)})});
+$('pj').addEventListener('click',e=>{const x=e.target.dataset.out;if(x===undefined)return;const i=+x,o=t.out||[],n=groups().length-redoable();document.activeElement.blur();
+  if(o.includes(i))upd({out:o.filter(k=>k!==i),until:{...t.until,[i]:null},gone:{...t.gone,[i]:[t.gone?.[i],`${t.until?.[i]??n}-${n}`].filter(Boolean).join(',')}});
+  else{if(active().length<=4){say('Se necesitan al menos 4 jugadores.');return}upd({out:[...o,i],until:{...t.until,[i]:n}})}
+  if(redoable())say('Listo. Tocá "Volver a sacar" para rehacer lo que no se ha jugado.')});
+$('addp').onclick=()=>{const i=t.players.length;if(i>=32)return;upd({players:[...t.players,'Jugador '+(i+1)],from:{...t.from,[i]:groups().length-redoable()}});$('pn'+i).focus();$('pn'+i).select()};
+$('redo').onclick=redraw;
+$('early').onclick=()=>{const k=groups().filter((_,i)=>full(tabs()[i])).length;let n=0;while(n<groups().length&&full(tabs()[n]))n++;if(n!==k){say('Completá los marcadores de las rondas anteriores.');return}upd({R:n,rounds:t.rounds.slice(0,n)})};
+const ask=o=>{$('sure').hidden=!o;$('del').hidden=o};$('del').onclick=()=>ask(true);$('no').onclick=()=>ask(false);$('yes').onclick=()=>{ask(false);erase(id)};
+$('reuse').onclick=async()=>{D=null;await draftFrom(id);location.hash='nuevo';route()};
+const tv=o=>document.body.classList.toggle('tv',o);
+$('tv').onclick=()=>{const o=!document.body.classList.contains('tv');tv(o);$('tv').textContent=o?'Salir de pantalla grande':'Pantalla grande';try{(o?document.documentElement.requestFullscreen():document.fullscreenElement&&document.exitFullscreen())?.catch?.(()=>{})}catch{}};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){tv(false);$('tv').textContent='Pantalla grande'}});
+
+// ---------- Compartir por enlace (sitio público) ----------
+// El torneo viaja comprimido después del #, que el navegador no manda a ningún servidor. El ranking no se incluye.
+let shared=null;
+const pipe=async(b,k)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(k)).arrayBuffer());
+async function encode(){const pre=`torneos/${id}/juegos/`,gs={};Object.keys(R).forEach(p=>{if(p.startsWith(pre)){const k=p.slice(pre.length),v=g(k);if(v[0]!==null||v[1]!==null)gs[k]=v}});
+  const b=await pipe(new TextEncoder().encode(JSON.stringify({i:id,w:Date.now(),t:{...t,clock:null},g:gs})),new CompressionStream('deflate-raw'));
+  return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function decode(x){const b=Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));return clean(JSON.parse(new TextDecoder().decode(await pipe(b,new DecompressionStream('deflate-raw')))))}
+function clean(o){ // lo que llega en un enlace no es de confianza: se rearma campo por campo
+  const T=o.t,n=(v,lo,hi,d)=>Number.isFinite(v)?Math.max(lo,Math.min(hi,Math.round(v))):d,str=(v,k)=>String(v??'').slice(0,k),one=(v,l)=>l.includes(v)?v:l[0];
+  const pl=T.players.slice(0,32).map(x=>str(x,40)),N=pl.length;if(N<4)throw 0;
+  const rs=l=>(Array.isArray(l)?l:[]).slice(0,40).map(x=>{const m=parse(str(x,400)),f=m.flat(2);if(!m.length||m.some(q=>q.length!==2||q.some(p=>p.length!==2))||f.some(i=>!Number.isInteger(i)||i<0||i>=N)||new Set(f).size<f.length)throw 0;return pack(m)});
+  const mp=(v,f)=>{const q={};pl.forEach((_,i)=>{const x=f(v?.[i]);if(x!==null)q[i]=x});return q},int=v=>Number.isInteger(v)?v:null;
+  const t2={name:str(T.name,60),at:n(T.at,0,4e12,0),st:one(T.st,['live','fin']),champ:str(T.champ,400),nc:n(T.nc,1,8,1),T:n(T.T,0,480,80),min:n(T.min,1,60,8),pmin:n(T.pmin,1,60,10),chg:n(T.chg,0,30,2),R:n(T.R,1,40,1),mode:one(T.mode,['par','mex','fijo']),playoff:one(T.playoff,['no','final','semi','niv']),target:n(T.target,0,99,0),ord:one(T.ord,['p','d','g']),players:pl,out:(Array.isArray(T.out)?T.out:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<N),from:mp(T.from,int),until:mp(T.until,int),gone:mp(T.gone,v=>/^[\d,-]+$/.test(v||'')?str(v,200):null),rounds:rs(T.rounds),po:rs(T.po),clock:null};
+  const gs={};for(const k in o.g)if(/^[rp]\d{1,2}_\d$/.test(k))gs[k]={a:num(o.g[k][0]),b:num(o.g[k][1])};
+  return{i:/^t[a-z0-9]{1,20}$/.test(o.i)?o.i:'t'+Date.now().toString(36),w:n(o.w,0,4e12,0),t:t2,g:gs}}
+async function share(){try{const url=location.origin+location.pathname+'#v='+await encode();
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:t.name,text:`${t.name}: partidos y tabla`,url});return}catch(e){if(e.name==='AbortError')return}}
+  await copy(url,'Enlace copiado. Muestra el torneo como va ahora.')}catch{say('No se pudo crear el enlace en este navegador.')}}
+function dropShared(){Object.keys(R).forEach(p=>{if(/^torneos\/v(\/|$)/.test(p))delete R[p]});shared=null}
+async function openShared(x){try{const o=await decode(x);dropShared();shared=o;R['torneos/v']=o.t;for(const k in o.g)R['torneos/v/juegos/'+k]=o.g[k];view='v';id='v';picked=false;ord=null}
+  catch{view='home';say('Ese enlace está incompleto. Pedí que te lo manden otra vez.')}render()}
+function keep(){const o=shared,to='torneos/'+o.i;Object.keys(R).forEach(p=>{if(p===to||p.startsWith(to+'/'))delete R[p]});R[to]=o.t;for(const k in o.g)R[`${to}/juegos/${k}`]=o.g[k];persist();location.hash='t-'+o.i;say('Copia guardada. Desde aquí podés seguir el torneo.')}
+
+// ---------- Nuevo torneo ----------
+let D=null;
+const poTurns=(p,n,nc)=>p==='semi'?2*Math.ceil(2/nc):p==='final'?1:p==='niv'?Math.ceil((n/4|0)/nc):0;
+const poOk=p=>p!=='semi'||D.n>=8;
+const pminOf=m=>Math.min(20,m+2);
+function rounds(m){const pt=poTurns(D.playoff||'no',D.n,D.nc);return Math.max(0,Math.min(30,Math.floor((D.T-D.warm-pt*(pminOf(m)+D.chg)+D.chg)/(m+D.chg))))}
+const today=()=>new Date().toLocaleDateString('es-NI',{day:'numeric',month:'long'});
+const blank=()=>({name:'Americano del '+today(),n:12,nc:3,T:80,warm:5,chg:2,min:6,mode:'par',target:0,ord:'p',playoff:'',names:[]});
+async function draftFrom(tid){ // orden de nivel con el que terminaron, a partir de los marcadores
+  const old=[id,t];if(tid!==gamesOf&&db)return;id=tid;t=look('torneos/'+tid);const s=levels(t.players.length,await seeds(),played());
+  const ns=t.players.map((_,i)=>i).sort((a,b)=>s[b]-s[a]).map(nm);D={...blank(),n:ns.length,nc:t.nc,names:ns};[id,t]=old;save()}
+const save=()=>ls.set('-draft',D);
+async function openNew(){
+  if(!D)D=ls.get('-draft');
+  if(!D){D=blank();const r=await priv.load('ranking');if(r?.names?.length){D.names=[...r.names];D.n=D.names.length;D.nc=Math.max(1,Math.min(8,D.n/4|0))}}
+  drawNew()}
+const F={name:0,n:[4,32],nc:[1,8],T:[20,480],warm:[0,30],chg:[0,10]};
+function radios(el,name,opts,val){$(el).innerHTML=opts.map(([v,a,b,off])=>`<label><input type="radio" name="${name}" id="${name}-${v}" value="${v}" ${String(v)===String(val)?'checked':''} ${off?'disabled':''}><b>${a}</b>${b}</label>`).join('')}
+function drawNew(){
+  while(D.names.length<D.n)D.names.push('');
+  for(const f in F)$('c-'+f).value=D[f];$('c-target').value=D.target;$('c-ord').value=D.ord;
+  drawPlan();
+  $('rk').innerHTML=D.names.slice(0,D.n).map((x,i)=>`<li><select id="rp${i}" data-p="${i}" aria-label="Posición de ${esc(x||'jugador '+(i+1))}">${D.names.slice(0,D.n).map((_,k)=>`<option ${k===i?'selected':''}>${k+1}</option>`).join('')}</select><input id="rn${i}" data-n="${i}" maxlength="40" placeholder="Nombre" autocomplete="off" aria-label="Nombre en la posición ${i+1}" value="${esc(x)}"><button type="button" id="ru${i}" data-mv="${i},-1" aria-label="Subir" ${i?'':'disabled'}>↑</button><button type="button" id="rd${i}" data-mv="${i},1" aria-label="Bajar" ${i<D.n-1?'':'disabled'}>↓</button></li>`).join('')}
+function drawPlan(){
+  if(!poOk(D.playoff))D.playoff='';
+  const ae=document.activeElement?.id;
+  radios('c-po','playoff',Object.entries(POS).map(([k,v])=>[k,...v,!poOk(k)]),D.playoff);
+  radios('c-min','min',[6,8,10,12,15].map(m=>{const r=rounds(m);return[m,m+' min',r?`${r} ${r===1?'ronda':'rondas'}`:'No alcanza',!r]}),D.min);
+  radios('c-mode','mode',Object.entries(MODES).map(([k,v])=>[k,...v]),D.mode);
+  if(ae&&/^(playoff|min|mode)-/.test(ae))$(ae)?.focus();
+  const c=Math.min(D.nc,D.n/4|0),r=rounds(D.min),q=4*c,pt=poTurns(D.playoff||'no',D.n,D.nc),use=D.warm+r*D.min+(r-1)*D.chg+pt*(pminOf(D.min)+D.chg),j=r*q/D.n,lo=Math.floor(j),hi=Math.ceil(j);
+  $('resumen').innerHTML=r?`<span class="big">${r} rondas, ${r*c} partidos</span><p>Cada quien juega ${lo===hi?lo:`${lo} o ${hi}`} partidos${D.n>q?` y descansan ${D.n-q} por ronda`:', nadie descansa'}. Usan ${use} de los ${D.T} minutos${pt?`, con playoffs a ${pminOf(D.min)} min por partido`:''}.${D.nc>c?` Con ${D.n} jugadores se usan ${c} ${c>1?'canchas':'cancha'}.`:''}</p>`:'<span class="big">No alcanza el tiempo</span><p>Subí el tiempo total o bajá los minutos por partido.</p>'}
+$('v-new').addEventListener('input',e=>{const x=e.target;$('err').textContent='';
+  if(x.dataset.n!==undefined){D.names[x.dataset.n]=x.value;save()}
+  else if(x.id==='c-name'){D.name=x.value;save()}
+  else if(x.type==='radio'){D[x.name]=x.name==='min'?+x.value:x.value;save();drawPlan()}
+  else if(F[x.id.slice(2)]){const[lo,hi]=F[x.id.slice(2)],v=+x.value;if(x.value!==''&&v>=lo&&v<=hi){D[x.id.slice(2)]=Math.round(v);save();drawPlan()}}});
+$('v-new').addEventListener('change',e=>{const x=e.target;
+  if(x.dataset.p!==undefined){const i=+x.dataset.p,[n]=D.names.splice(i,1),k=+x.value-1;D.names.splice(k,0,n);save();drawNew();$('rn'+k).focus()}
+  else if(x.id==='c-target'){D.target=+x.value;save()}else if(x.id==='c-ord'){D.ord=x.value;save()}
+  else if(x.id==='c-n'){D.nc=Math.max(1,Math.min(8,D.n/4|0));save();drawNew()}
+  else if(F[x.id.slice(2)])x.value=D[x.id.slice(2)]});
+$('rk').onclick=e=>{const m=e.target.dataset.mv;if(!m)return;const[i,d]=m.split(',').map(Number),k=i+d;[D.names[i],D.names[k]]=[D.names[k],D.names[i]];save();drawNew();const b=$((d<0?'ru':'rd')+k);(b.disabled?$('rn'+k):b).focus()};
+$('dopaste').onclick=()=>{const l=$('paste').value.split('\n').map(s=>s.replace(/^\s*\d+[.)-]?\s+/,'').trim().slice(0,40)).filter(Boolean).slice(0,32);if(l.length<4){say('Pegá al menos 4 nombres, uno por línea.');return}D.names=l;D.n=l.length;D.nc=Math.min(8,l.length/4|0);save();drawNew();$('paste').value=''};
+$('v-new').onsubmit=async e=>{e.preventDefault();if(drawing)return;const err=m=>$('err').textContent=m;
+  const ns=D.names.slice(0,D.n).map((s,i)=>s.trim()||'Jugador '+(i+1));
+  if(!D.playoff)return err('Elegí si habrá playoffs.');if(new Set(ns.map(s=>s.toLowerCase())).size<ns.length)return err('Hay nombres repetidos. Agregá un apellido o inicial.');
+  const R0=rounds(D.min);if(!R0)return err('No alcanza el tiempo para una ronda.');
+  drawing=true;$('create').disabled=true;err('Sacando los juegos…');await new Promise(r=>setTimeout(r,30));
+  try{ // En lo compartido los jugadores van en orden alfabético; el nivel queda aparte, en privado
+    const pl=[...ns].sort((a,b)=>a.localeCompare(b,'es')),s=pl.map(n=>1-ns.indexOf(n)/(ns.length-1)),nid='t'+Date.now().toString(36);
+    await priv.save('s-'+nid,{s});await priv.save('ranking',{names:ns});
+    const doc={name:D.name.trim()||'Americano',at:Date.now(),st:'live',nc:Math.min(D.nc,D.n/4|0),T:D.T,min:D.min,pmin:pminOf(D.min),chg:D.chg,R:R0,mode:D.mode,playoff:D.playoff,target:D.target,ord:D.ord,players:pl,out:[],from:{},until:{},gone:{},rounds:[],po:[],clock:null};
+    id=nid;t=doc;const all=[];for(let i=0;i<(D.mode==='fijo'?R0:1);i++)all.push(await makeRound(all,D.mode==='fijo'?120:300));
+    doc.rounds=all.map(pack);write('torneos/'+nid,doc);D=null;ls.set('-draft',null);picked=false;location.hash='t-'+nid;scrollTo(0,0);route()}
+  finally{drawing=false;$('create').disabled=false;err('')}};
+$('new').onclick=()=>location.hash='nuevo';
+
+// ---------- Vistas ----------
+let view='';
+function watch(tid){if(!db||gamesOf===tid)return;offG?.();gamesOf=tid;gReady=false;const c=`torneos/${tid}/juegos`;
+  offG=db.collection(c).onSnapshot(s=>{if(gamesOf!==tid||s.metadata?.fromCache&&!s.docs.length)return;Object.keys(R).forEach(p=>{if(p.startsWith(c+'/'))delete R[p]});s.docs.forEach(d=>R[`${c}/${d.id}`]=d.data());gReady=true;render()},()=>say('Sin conexión en vivo. Recargá la página.'))}
+function route(){if(!ready)return;const h=location.hash.slice(1),l=tours();
+  if(WEB&&h.startsWith('v=')){openShared(h.slice(2));return}
+  if(h==='nuevo'&&mayA)view='new';else if(h.startsWith('t-')&&look('torneos/'+h.slice(2)))view=h.slice(2);
+  else if(!h&&!view){const live=l.find(x=>x.st==='live');view=live?live.id:'home'}else if(h==='inicio'||!view||h==='nuevo'||h.startsWith('t-'))view='home';
+  if(view==='new')openNew();else if(view!=='home'){if(id!==view||!shape){picked=false;ord=null}id=view;watch(id)}
+  render()}
+function render(){if(!ready)return;
+  if(view!=='home'&&view!=='new'&&!look('torneos/'+view))view='home';
+  admin=mayA&&view!=='v';canW=mayW&&view!=='v';
+  $('load').hidden=true;$('v-home').hidden=view!=='home';$('v-new').hidden=view!=='new';const isT=view!=='home'&&view!=='new';$('v-t').hidden=!isT||!gReady;
+  if(isT&&!gReady){$('load').hidden=false;$('loadt').textContent='Cargando marcadores…'}
+  $('new').hidden=!mayA;$('sync').textContent=view==='v'&&shared?`Copia de las ${new Date(shared.w).toLocaleTimeString('es-NI',{hour:'numeric',minute:'2-digit'})} del ${new Date(shared.w).toLocaleDateString('es-NI',{day:'numeric',month:'short'})}`:db?'En vivo para todos':'Se guarda solo en este dispositivo';
+  if(view==='home'){const l=tours();$('hist').innerHTML=l.map(x=>`<li><a href="#t-${esc(x.id)}"><div><h3>${esc(x.name||'Americano')}</h3><span>${(x.players||[]).length} jugadores, ${new Date(x.at||0).toLocaleDateString('es-NI',{day:'numeric',month:'short',year:'numeric'})}</span></div><b>${x.st==='fin'?esc(x.champ||'Terminado'):'En juego'}</b></a></li>`).join('')||`<li class="note">${mayA?'Todavía no hay torneos. Creá el primero.':'Todavía no hay torneos.'}</li>`}
+  else if(isT&&gReady){t=look('torneos/'+view);id=view;drawT()}}
+addEventListener('hashchange',()=>{scrollTo(0,0);route()});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({D,view,cur,picked}));
+let boot={};const go=()=>{ready=true;if(boot.view&&!location.hash){view=boot.view;if(view!=='new'&&view!=='home'){id=view;watch(id)}if(view==='new')openNew()}route();if(boot.picked){cur=boot.cur;picked=true;render()}};
+const late=setTimeout(()=>{if(!ready)$('loadt').textContent='Está tardando en conectar. Si no abre, recargá la página.'},10000);
+if(WEB){$('rknote').textContent='Ordenalos del más fuerte (1) al más nuevo. El ranking queda solo en este teléfono: no va en el enlace que compartís.';$('weblead').hidden=false;navigator.storage?.persist?.().catch(()=>{});navigator.serviceWorker?.register('sw.js').catch(()=>{})}
+(async()=>{
+  if(hot?.ready)hot.ready(d=>{boot=d||{};if(boot.D)D=boot.D});
+  let user=null;try{db=await window.claude?.use?.('db')||null;user=db&&await window.claude.use('user')}catch{}
+  if(!db){clearTimeout(late);Object.assign(R,ls.get('-local')||{});go();return}
+  if(user){try{mayA=await user.canEdit();mayW=(await user.can('data.write'))!==false;uid=await user.id()}catch{}}
+  db.collection('torneos').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;clearTimeout(late);const k=new Set(s.docs.map(d=>'torneos/'+d.id));Object.keys(R).forEach(p=>{if(/^torneos\/[^/]+$/.test(p)&&!k.has(p))delete R[p]});s.docs.forEach(d=>R['torneos/'+d.id]=d.data());ready?(view==='home'&&location.hash.startsWith('#t-')?route():render()):go()},()=>{clearTimeout(late);$('loadt').textContent='No se pudo conectar. Recargá la página.'})
+})();
+
+}</script></body></html>
